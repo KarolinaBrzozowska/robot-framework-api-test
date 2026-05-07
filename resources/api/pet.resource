@@ -6,7 +6,7 @@ ${pet_id}    ${EMPTY}
 
 *** Keywords ***
 Create Pet
-    ${headers}=    Create Bearer Headers
+    ${headers}=    Create Bearer Headers    
     ${payload}=    Build Pet Payload
     ${pet_body}=    Serialize To Json    ${payload}
     VAR    ${pet_id}    ${payload['id']}    scope=TEST

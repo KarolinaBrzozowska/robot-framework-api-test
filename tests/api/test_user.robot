@@ -33,3 +33,30 @@ Aktualizacja emaila Testowego Uzytkownika
     ${user_response}=    Send GET Request    /user/${TEST_USERNAME}    expected_status_code=200
     ${email}=    Get Json Field    ${user_response}    email
     Should Be Equal    ${email}    janusz@xxx.com
+
+Logowanie użytkownika z nieprawidłowym hasłem
+    [Documentation]    Sprawdza, czy mozna utworzyc uzytkownika i zalogowac sie przy pomocy niepoprawnego hasła
+    [Setup]    Create Test User
+    [Teardown]    Logout
+    ${auth}=    Evaluate   ($test_username, "Test123")
+    ${response}=    Send GET Request    /user/login    auth=${auth}    expected_status_code=401
+    ${message}=    Get Json Field    ${response}    detail
+    Should Be Equal    ${message}    Invalid username or password
+
+Tworzenie użytkownika z istniejącym już loginem
+    [Documentation]    Sprawdza, czy mozna utworzyc uzytkownika nadając mu istniejący już w bazie login
+    [Setup]    Create Test User
+    [Teardown]    Logout
+    ${headers}=    Create Json Headers
+    ${payload}=    Build User Payload    username=${test_username}    password=${test_password}
+    ${body}=    Serialize To Json    ${payload}
+    ${response}=    Send POST Request    /user    payload=${body}    headers=${headers}    expected_status_code=400
+    ${message}=    Get Json Field    ${response}    message
+    Should Be Equal    ${message}    Username already exists
+
+Pobranie informacji na temat użytkownika, który nie istnieje
+    [Documentation]    Sprawdza, czy domyslny uzytkownik admin istnieje w systemie.
+    VAR    ${nonexistinguser}    student_idonotexist
+    ${response}=    Send GET Request    /user/${nonexistinguser}    expected_status_code=404
+    ${message}=    Get Json Field    ${response}    message
+    Should Be Equal    ${message}    User not found

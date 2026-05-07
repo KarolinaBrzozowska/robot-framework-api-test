@@ -47,3 +47,26 @@ Usuwanie Zwierzecia Przez Zalogowanego Uzytkownika
     [Setup]    Create Pet
     Delete Pet
     Send GET Request    /pet/${pet_id}    expected_status_code=404
+
+Pobranie Zwierzęcia Po Tagu Powinno Zwrócić Listę Zwierząt
+    [Documentation]     Sprawdza, czy pobranie zwierzat o tagu "friendly" zwraca liste zwierzat
+    ${response}=    Send GET Request    /pet/findByTags    params=?tags=friendly    expected_status_code=200
+    Should Be True    len(${response.json()}) > 0
+
+Tworzenie Zwierzęcia Bez Imienia Przez Zalogowanego Użytkownika
+    [Documentation]    Proba utworzenia zwierzecia bez imienia przez zalogowanego uzytkownika
+    ${headers}=    Create Bearer Headers    
+    ${payload}=    Build Pet Payload    name=
+    ${pet_body}=    Serialize To Json    ${payload}
+    VAR    ${pet_id}    ${payload['id']}    scope=TEST
+    Send POST Request    endpoint=/pet    payload=${pet_body}    headers=${headers}    expected_status_code=400
+    Send GET Request    /pet/${pet_id}    expected_status_code=404
+
+Tworzenie Zwierzęcia Ze Statusem Spoza Listy
+   [Documentation]    Proba utworzenia zwierzecia ze statusem spoza dostępnej listy przez zalogowanego uzytkownika
+    ${headers}=    Create Bearer Headers    
+    ${payload}=    Build Pet Payload    status=unavailable
+    ${pet_body}=    Serialize To Json    ${payload}
+    VAR    ${pet_id}    ${payload['id']}    scope=TEST
+    Send POST Request    endpoint=/pet    payload=${pet_body}    headers=${headers}    expected_status_code=422
+    Send GET Request    /pet/${pet_id}    expected_status_code=404
